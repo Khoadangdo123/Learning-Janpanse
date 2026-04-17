@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kotoba Journey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Japanese Vocabulary Memory Lab</p>
+        <h1>Kotoba Journey</h1>
+        <p class="hero-text">
+          Learn kana, connect characters to useful words, and build lasting recall with flashcards,
+          quick quizzes, and a lightweight spaced repetition routine.
+        </p>
+        <div class="hero-actions">
+          <button class="primary-btn" data-jump="flashcards">Start Review</button>
+          <button class="secondary-btn" data-jump="characters">Explore Kana</button>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="stat-card">
+          <span class="stat-label">Current streak</span>
+          <strong id="streakValue">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Learned words</span>
+          <strong id="learnedValue">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Weak words</span>
+          <strong id="weakValue">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <nav class="top-nav" aria-label="Main navigation">
+      <button class="nav-chip active" data-section="dashboard">Dashboard</button>
+      <button class="nav-chip" data-section="characters">Characters</button>
+      <button class="nav-chip" data-section="vocabulary">Vocabulary</button>
+      <button class="nav-chip" data-section="flashcards">Flashcards</button>
+      <button class="nav-chip" data-section="quiz">Quiz</button>
+    </nav>
+
+    <main>
+      <section class="page-section active" id="dashboard">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Overview</p>
+            <h2>Memory Training Dashboard</h2>
+          </div>
+          <p class="section-copy">
+            Review due words first, keep an eye on weaker items, and use the study modes below to
+            strengthen recognition across kana and basic kanji.
+          </p>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Study Snapshot</h3>
+              <span class="pill">Persistent progress</span>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-tile">
+                <span>Words due</span>
+                <strong id="dueWords">0</strong>
+              </div>
+              <div class="summary-tile">
+                <span>Reviewed today</span>
+                <strong id="todayValue">0</strong>
+              </div>
+              <div class="summary-tile">
+                <span>Best streak</span>
+                <strong id="bestStreakValue">0</strong>
+              </div>
+              <div class="summary-tile">
+                <span>Total reviews</span>
+                <strong id="reviewsValue">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Priority Queue</h3>
+              <button class="text-btn" id="refreshQueueBtn">Refresh</button>
+            </div>
+            <ul class="priority-list" id="priorityList"></ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Learning Flow</h3>
+              <span class="pill accent">Simple spaced repetition</span>
+            </div>
+            <div class="flow-grid">
+              <div class="flow-step">
+                <strong>1</strong>
+                <p>Browse kana and example words.</p>
+              </div>
+              <div class="flow-step">
+                <strong>2</strong>
+                <p>Flip flashcards and mark what feels easy or hard.</p>
+              </div>
+              <div class="flow-step">
+                <strong>3</strong>
+                <p>Quiz weak items more often until they stabilize.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page-section" id="characters">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Kana Lab</p>
+            <h2>Hiragana and Katakana Charts</h2>
+          </div>
+          <p class="section-copy">
+            Every card includes the script, romaji, and one sample word to help you attach sound to meaning.
+          </p>
+        </div>
+
+        <div class="character-controls panel">
+          <div class="toggle-group">
+            <button class="segment-btn active" data-script-filter="all">All</button>
+            <button class="segment-btn" data-script-filter="hiragana">Hiragana</button>
+            <button class="segment-btn" data-script-filter="katakana">Katakana</button>
+          </div>
+          <label class="search-field">
+            <span>Find a character or romaji</span>
+            <input type="search" id="characterSearch" placeholder="Try ka, さ, or キャ">
+          </label>
+        </div>
+
+        <div class="chart-stack" id="characterCharts"></div>
+      </section>
+
+      <section class="page-section" id="vocabulary">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Word Deck</p>
+            <h2>Vocabulary Builder</h2>
+          </div>
+          <p class="section-copy">
+            Review useful beginner words with switchable meanings and furigana support.
+          </p>
+        </div>
+
+        <div class="vocab-toolbar panel">
+          <label class="switch">
+            <input type="checkbox" id="meaningToggle" checked>
+            <span>Show meanings</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="furiganaToggle" checked>
+            <span>Show furigana</span>
+          </label>
+          <label class="search-field">
+            <span>Search vocabulary</span>
+            <input type="search" id="vocabularySearch" placeholder="Search by kana, kanji, or meaning">
+          </label>
+        </div>
+
+        <div class="vocabulary-grid" id="vocabularyGrid"></div>
+      </section>
+
+      <section class="page-section" id="flashcards">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Recall Practice</p>
+            <h2>Flashcard Trainer</h2>
+          </div>
+          <p class="section-copy">
+            Difficult words return sooner, while strong words spread out. Click the card to flip it.
+          </p>
+        </div>
+
+        <div class="flashcard-layout">
+          <article class="panel flashcard-panel">
+            <div class="panel-head">
+              <h3>Next review</h3>
+              <span class="pill" id="flashcardBadge">Ready</span>
+            </div>
+
+            <div class="flashcard-scene">
+              <button class="flashcard" id="flashcard" aria-label="Flashcard">
+                <span class="flashcard-face flashcard-front">
+                  <span class="card-type">Japanese</span>
+                  <strong id="flashcardWord"></strong>
+                  <span id="flashcardHint"></span>
+                </span>
+                <span class="flashcard-face flashcard-back">
+                  <span class="card-type">Meaning</span>
+                  <strong id="flashcardMeaning"></strong>
+                  <span id="flashcardRomaji"></span>
+                </span>
+              </button>
+            </div>
+
+            <div class="flashcard-actions">
+              <button class="secondary-btn" id="flipCardBtn">Flip</button>
+              <button class="danger-btn" id="dontKnowBtn">I don't know</button>
+              <button class="success-btn" id="knowBtn">I know</button>
+            </div>
+          </article>
+
+          <article class="panel flashcard-sidepanel">
+            <div class="panel-head">
+              <h3>Session Progress</h3>
+              <span class="pill accent">Adaptive order</span>
+            </div>
+            <div class="session-metrics">
+              <div class="summary-tile">
+                <span>Session score</span>
+                <strong id="sessionScore">0</strong>
+              </div>
+              <div class="summary-tile">
+                <span>Queue remaining</span>
+                <strong id="queueRemaining">0</strong>
+              </div>
+              <div class="summary-tile">
+                <span>Known in a row</span>
+                <strong id="sessionStreak">0</strong>
+              </div>
+            </div>
+            <ul class="priority-list compact" id="flashcardQueuePreview"></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="page-section" id="quiz">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Quick Check</p>
+            <h2>Quiz Mode</h2>
+          </div>
+          <p class="section-copy">
+            Mix meaning recognition with kana identification to test recall under a little pressure.
+          </p>
+        </div>
+
+        <div class="quiz-controls panel">
+          <div class="toggle-group">
+            <button class="segment-btn active" data-quiz-mode="mixed">Mixed</button>
+            <button class="segment-btn" data-quiz-mode="meaning">Meaning</button>
+            <button class="segment-btn" data-quiz-mode="character">Character</button>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="timerToggle">
+            <span>Use 15 second timer</span>
+          </label>
+          <button class="primary-btn" id="startQuizBtn">Start Quiz</button>
+        </div>
+
+        <article class="panel quiz-panel">
+          <div class="panel-head">
+            <h3 id="quizHeading">Quiz is ready</h3>
+            <span class="pill" id="timerBadge">Timer off</span>
+          </div>
+
+          <div class="quiz-body">
+            <div class="quiz-status">
+              <span id="quizProgress">Press start to begin.</span>
+              <strong id="quizCountdown"></strong>
+            </div>
+            <p class="quiz-question" id="quizQuestion">
+              Challenge yourself with meanings, romaji, and character recognition.
+            </p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-footer">
+              <button class="secondary-btn" id="nextQuestionBtn" disabled>Next</button>
+              <p id="quizFeedback"></p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <template id="priorityItemTemplate">
+    <li class="priority-item">
+      <div>
+        <strong class="priority-word"></strong>
+        <span class="priority-meta"></span>
+      </div>
+      <span class="priority-tag"></span>
+    </li>
+  </template>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
